@@ -390,6 +390,7 @@ function extractWorkflowInputs(workflow, objectInfo, slidersConfig) {
     const inputs = [];
     
     const isPromptNode = title.toLowerCase() === 'prompt';
+    const isLoraNode = classType.toLowerCase().includes('lora') || title.toLowerCase().includes('lora');
     const hasWidth = 'width' in nodeInputs;
     const hasHeight = 'height' in nodeInputs;
     
@@ -452,6 +453,13 @@ function extractWorkflowInputs(workflow, objectInfo, slidersConfig) {
             if (slidersConfig && slidersConfig[name]) {
               inputType = 'slider';
               Object.assign(sliderParams, slidersConfig[name]);
+            } else if (isLoraNode) {
+              inputType = 'slider';
+              sliderParams.min = -5;
+              sliderParams.max = 5;
+              if (sliderParams.step === undefined) {
+                sliderParams.step = 0.01;
+              }
             } else if ('min' in sliderParams && 'max' in sliderParams) {
               inputType = 'slider';
             }
